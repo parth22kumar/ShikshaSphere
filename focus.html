@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>शिक्षा Focus - Pro Dashboard</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        zen: {
+                            900: '#0f172a', // Deep Slate
+                            800: '#1e293b',
+                            accent: '#10b981', // Emerald
+                            glow: '#34d399',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            overflow: hidden;
+            background-color: #0f172a;
+        }
+        
+        /* Background */
+        #vfx-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background: radial-gradient(circle at 30% 50%, #1e293b 0%, #020617 100%);
+        }
+
+        /* Glass UI */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .glass-sidebar {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Neon Text */
+        .neon-text { text-shadow: 0 0 20px rgba(52, 211, 153, 0.4); }
+
+        /* Range Slider */
+        input[type=range] { -webkit-appearance: none; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%;
+            background: #34d399; cursor: pointer; margin-top: -6px; box-shadow: 0 0 10px #34d399;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px; cursor: pointer; background: rgba(255,255,255,0.1); border-radius: 2px;
+        }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+
+        /* Tree Animation */
+        #growing-tree-container {
+            transform-origin: bottom center; /* Scale from the bottom */
+            transition: transform 0.5s ease-out; /* Smooth scaling transition */
+        }
+    </style>
+</head>
+<body class="text-white selection:bg-emerald-500 selection:text-white flex h-screen">
+
+    <canvas id="vfx-canvas"></canvas>
+
+    <main class="relative flex-1 flex flex-col h-full">
+        
+        <nav class="w-full z-50 p-6 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="relative w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg">
+                    <img src="sikshaspehere.jpg" alt="Shiksha Logo" class="w-8 h-8 object-contain">
+                    <div class="absolute inset-0 bg-white/20 rounded-xl animate-pulse-slow"></div>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-300">शिक्षा</span> Focus
+                    </h1>
+                    <p id="timer-status" class="text-[10px] uppercase tracking-widest text-emerald-400 font-semibold">Ready to Grow</p>
+                </div>
+            </div>
+            <button onclick="toggleMobileDashboard()" class="lg:hidden p-2 rounded-full bg-white/10">📊</button>
+        </nav>
+
+        <div class="flex-1 flex flex-col items-center justify-center pb-20 px-4">
+            <div class="relative glass-panel p-10 rounded-[3rem] flex flex-col items-center max-w-md w-full transition-all duration-500">
+                
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative w-72 h-72 mb-8">
+                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="54" stroke="rgba(255,255,255,0.05)" stroke-width="4" fill="none" />
+                        <circle id="progress-ring" cx="60" cy="60" r="54" 
+                                stroke="#34d399" stroke-width="4" stroke-linecap="round" fill="none"
+                                stroke-dasharray="339.29" stroke-dashoffset="339.29" 
+                                class="transition-all duration-300 ease-linear drop-shadow-[0_0_10px_rgba(52,211,153,0.5)]" />
+                    </svg>
+
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <div class="w-40 h-40 mb-4 relative flex items-end justify-center">
+                            <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-2xl overflow-visible">
+                                <g id="growing-tree-container" style="transform: scale(0);">
+                                    <rect x="48" y="70" width="4" height="30" fill="#8B4513" rx="2" ry="2" />
+                                    <path d="M48 100 Q40 95 45 88" fill="none" stroke="#654321" stroke-width="1.5" />
+                                    <path d="M52 100 Q60 95 55 88" fill="none" stroke="#654321" stroke-width="1.5" />
+                                    
+                                    <circle cx="50" cy="50" r="22" fill="#228B22" />
+                                    <circle cx="35" cy="55" r="18" fill="#32CD32" />
+                                    <circle cx="65" cy="55" r="18" fill="#3CB371" />
+                                    <circle cx="50" cy="35" r="15" fill="#6B8E23" />
+                                    
+                                    <circle cx="28" cy="48" r="8" fill="#556B2F" opacity="0.8"/>
+                                    <circle cx="72" cy="48" r="8" fill="#556B2F" opacity="0.8"/>
+                                    <circle cx="40" cy="28" r="7" fill="#556B2F" opacity="0.8"/>
+                                </g>
+                            </svg>
+                        </div>
+                        
+                        <div id="timer-display" class="text-5xl font-extrabold font-mono tracking-tight neon-text">25:00</div>
+                    </div>
+                </div>
+
+                <div class="w-full space-y-6">
+                    <div class="bg-white/5 rounded-2xl p-4 border border-white/5">
+                        <div class="flex justify-between text-xs text-slate-400 mb-2 font-medium uppercase tracking-wider">
+                            <span>Duration</span>
+                            <span id="duration-val" class="text-emerald-400">25 min</span>
+                        </div>
+                        <input id="input-minutes" type="range" min="1" max="120" value="25" class="w-full" oninput="updateDurationInput(this.value)">
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-3 h-14">
+                        <button id="btn-toggle" onclick="toggleTimer()" class="col-span-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-lg shadow-lg hover:shadow-emerald-500/30 transition-all active:scale-95 flex items-center justify-center gap-2">
+                            <span>▶</span> Start Focus
+                        </button>
+                        <button onclick="resetTimer()" class="col-span-1 rounded-xl glass-panel hover:bg-white/10 text-white text-xl transition-all active:scale-95">⟲</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <aside id="dashboard-sidebar" class="hidden lg:flex w-[400px] glass-sidebar flex-col h-full shadow-2xl z-40">
+        <div class="h-20 flex items-center px-6 border-b border-white/5">
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                <span>📊</span> Dashboard
+            </h2>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-6 space-y-6">
+            
+            <div class="glass-panel p-5 rounded-2xl relative overflow-hidden border-l-4 border-orange-500">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400">Current Streak</h3>
+                        <div class="text-4xl font-bold text-white mt-1 flex items-center gap-2">
+                            <span id="streak-val">0</span> <span class="text-2xl">🔥</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Days in a row</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel p-5 rounded-2xl relative overflow-hidden">
+                <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">Daily Goal</h3>
+                <div class="flex items-end gap-2 mb-2">
+                    <span id="today-count" class="text-4xl font-bold text-emerald-400">0</span>
+                    <span class="text-sm text-slate-400 mb-1">/ <span id="goal-display">4</span> sessions</span>
+                </div>
+                <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden mb-4">
+                    <div id="goal-bar" style="width: 0%" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 shadow-[0_0_10px_#34d399]"></div>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500 px-1">Settings</h3>
+                <label class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5 cursor-pointer hover:bg-white/10 transition">
+                    <span class="text-sm font-medium">Sound Effects</span>
+                    <input type="checkbox" id="chk-sound" onchange="saveSettings()" class="accent-emerald-500 w-4 h-4">
+                </label>
+                <div class="p-3 rounded-xl bg-white/5 border border-white/5">
+                    <div class="flex justify-between text-sm mb-2">
+                        <span>Daily Goal</span>
+                        <span id="goal-val-display" class="text-emerald-400">4</span>
+                    </div>
+                    <input type="range" id="input-goal" min="1" max="10" value="4" oninput="updateGoal(this.value)" class="w-full">
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500">Forest Log</h3>
+                    <span id="total-trees-count" class="text-xs text-emerald-400">0 Trees</span>
+                </div>
+                <div id="forest-grid" class="grid grid-cols-5 gap-2 max-h-48 overflow-y-auto pr-2 custom-scrollbar"></div>
+            </div>
+        </div>
+    </aside>
+
+    <div id="mobile-overlay" onclick="toggleMobileDashboard()" class="lg:hidden fixed inset-0 bg-black/80 z-40 hidden"></div>
+
+    <script>
+        // --- VFX ---
+        const canvas = document.getElementById('vfx-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+        class Particle {
+            constructor() { this.x = Math.random()*canvas.width; this.y = Math.random()*canvas.height; this.size = Math.random()*2; this.speedY = Math.random()*0.5+0.1; }
+            update() { this.y -= this.speedY; if(this.y<0) this.y=canvas.height; }
+            draw() { ctx.fillStyle=`rgba(16,185,129,${Math.random()*0.5})`; ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill(); }
+        }
+        function initVFX() { for(let i=0;i<50;i++) particles.push(new Particle()); animateVFX(); }
+        function animateVFX() { ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p=>{p.update();p.draw();}); requestAnimationFrame(animateVFX); }
+        initVFX();
+
+        // --- APP ---
+        let minutes = Number(localStorage.getItem("Siksha_minutes") || 25);
+        let remaining = Number(localStorage.getItem("Siksha_remaining"));
+        if (isNaN(remaining) || remaining <= 0) remaining = minutes * 60;
+        
+        let running = localStorage.getItem("Siksha_running") === "true";
+        let sessions = JSON.parse(localStorage.getItem("Siksha_sessions") || "[]");
+        let dailyGoal = Number(localStorage.getItem("Siksha_dailyGoal") || 4);
+        let soundOn = localStorage.getItem("Siksha_soundOn") !== "false";
+
+        const els = {
+            time: document.getElementById('timer-display'),
+            ring: document.getElementById('progress-ring'),
+            btn: document.getElementById('btn-toggle'),
+            status: document.getElementById('timer-status'),
+            streak: document.getElementById('streak-val'),
+            treeContainer: document.getElementById('growing-tree-container')
+        };
+        
+        const circumference = 339.29;
+        let intervalId = null, lastTime = 0;
+        const audio = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=');
+
+        function initApp() {
+            document.getElementById('input-minutes').value = minutes;
+            document.getElementById('duration-val').innerText = `${minutes} min`;
+            document.getElementById('input-goal').value = dailyGoal;
+            document.getElementById('chk-sound').checked = soundOn;
+            
+            renderDashboard();
+            updateUI(); // Initial UI update to show correct time and tree scale
+            updateTreeStage(); // Ensure tree scale is set initially
+
+            if(running) {
+                els.btn.innerHTML = "⏸ Pause";
+                els.btn.classList.replace('from-emerald-500', 'from-yellow-500');
+                els.btn.classList.replace('to-teal-500', 'to-orange-500');
+                startLoop();
+            }
+        }
+
+        function toggleTimer() {
+            if(running) {
+                running = false; localStorage.setItem("Siksha_running", "false");
+                cancelAnimationFrame(intervalId);
+                els.btn.innerHTML = "▶ Start Focus";
+                els.btn.classList.replace('from-yellow-500', 'from-emerald-500');
+                els.btn.classList.replace('to-orange-500', 'to-teal-500');
+                els.status.innerText = "Paused";
+            } else {
+                if(remaining <= 1) remaining = minutes * 60;
+                running = true; localStorage.setItem("Siksha_running", "true");
+                els.btn.innerHTML = "⏸ Pause";
+                els.btn.classList.replace('from-emerald-500', 'from-yellow-500');
+                els.btn.classList.replace('to-teal-500', 'to-orange-500');
+                els.status.innerText = "Growing...";
+                startLoop();
+            }
+        }
+
+        function resetTimer() {
+            running = false; cancelAnimationFrame(intervalId);
+            localStorage.setItem("Siksha_running", "false");
+            remaining = minutes * 60;
+            els.btn.innerHTML = "▶ Start Focus";
+            els.btn.classList.replace('from-yellow-500', 'from-emerald-500');
+            els.btn.classList.replace('to-orange-500', 'to-teal-500');
+            els.status.innerText = "Ready to Grow";
+            updateUI(); updateTreeStage(); saveState();
+        }
+
+        function startLoop() { lastTime = performance.now(); requestAnimationFrame(tick); }
+
+        function tick(now) {
+            if(!running) return;
+            const delta = (now - lastTime) / 1000; lastTime = now;
+            remaining = Math.max(0, remaining - delta);
+            
+            if(remaining <= 0) completeSession();
+            else { 
+                updateUI(); 
+                updateTreeStage(); // Call updateTreeStage to ensure granular growth
+                intervalId = requestAnimationFrame(tick); 
+            }
+            saveState();
+        }
+
+        function completeSession() {
+            running = false; localStorage.setItem("Siksha_running", "false");
+            remaining = 0; updateUI();
+            if(soundOn) try { audio.play(); } catch(e){}
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#10b981', '#ffffff'] });
+            plantTree();
+            resetTimer(); // Reset timer and tree for next session
+        }
+
+        function updateUI() {
+            const s = Math.max(0, Math.round(remaining));
+            els.time.innerText = `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+            document.title = `${els.time.innerText} - शिक्षा Focus`;
+            const total = minutes * 60;
+            const progress = total > 0 ? 1 - (remaining/total) : 0;
+            els.ring.style.strokeDashoffset = circumference * (1 - progress);
+        }
+
+        // --- Granular Tree Growth Logic ---
+        function updateTreeStage() {
+            const total = minutes * 60;
+            const progress = total > 0 ? 1 - (remaining / total) : 0;
+            
+            // Scale the tree from 0 (seed) to 1 (fully grown) based on progress
+            // We want it to be visible even at 0 progress, so give it a minimum scale
+            const minScale = 0.05; // Smallest it will appear (seed)
+            const maxScale = 1;   // Fully grown
+            const treeScale = minScale + (progress * (maxScale - minScale));
+            
+            els.treeContainer.style.transform = `scale(${treeScale})`;
+        }
+
+
+        function plantTree() {
+            sessions.unshift({ id: Date.now(), duration: minutes, createdAt: new Date().toISOString() });
+            localStorage.setItem("Siksha_sessions", JSON.stringify(sessions));
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayCount = sessions.filter(s => s.createdAt.startsWith(today)).length;
+            
+            document.getElementById('today-count').innerText = todayCount;
+            document.getElementById('goal-display').innerText = dailyGoal;
+            document.getElementById('goal-bar').style.width = `${Math.min(100, (todayCount/dailyGoal)*100)}%`;
+            document.getElementById('total-trees-count').innerText = `${sessions.length} Trees`;
+            
+            const grid = document.getElementById('forest-grid');
+            grid.innerHTML = sessions.slice(0, 20).map(s => 
+                `<div class="aspect-square rounded bg-emerald-500/20 flex items-center justify-center text-lg">🌲</div>`
+            ).join('');
+            
+            // Streak
+            const dates = [...new Set(sessions.map(s => s.createdAt.split('T')[0]))].sort().reverse();
+            let streak = 0;
+            const dateStrs = [new Date().toISOString().split('T')[0], new Date(Date.now()-86400000).toISOString().split('T')[0]];
+            
+            if(dates.length > 0 && (dates[0] === dateStrs[0] || dates[0] === dateStrs[1])) {
+                streak = 1;
+                let current = new Date(dates[0]);
+                for(let i=1; i<dates.length; i++) {
+                    current.setDate(current.getDate() - 1);
+                    if(dates[i] === current.toISOString().split('T')[0]) streak++; else break;
+                }
+            }
+            els.streak.innerText = streak;
+        }
+
+        function updateDurationInput(val) {
+            minutes = Number(val);
+            document.getElementById('duration-val').innerText = `${minutes} min`;
+            localStorage.setItem("Siksha_minutes", minutes);
+            if(!running) { remaining = minutes * 60; updateUI(); updateTreeStage(); }
+        }
+        function updateGoal(val) { dailyGoal = Number(val); document.getElementById('goal-val-display').innerText = dailyGoal; localStorage.setItem("Siksha_dailyGoal", dailyGoal); renderDashboard(); }
+        function saveSettings() { soundOn = document.getElementById('chk-sound').checked; localStorage.setItem("Siksha_soundOn", soundOn); }
+        function saveState() { localStorage.setItem("Siksha_remaining", remaining); }
+
+        function toggleMobileDashboard() {
+            const sb = document.getElementById('dashboard-sidebar');
+            const ov = document.getElementById('mobile-overlay');
+            if(sb.classList.contains('hidden')) {
+                sb.classList.remove('hidden', 'lg:flex');
+                sb.classList.add('fixed', 'right-0', 'top-0', 'h-full', 'w-64', 'z-50');
+                ov.classList.remove('hidden');
+            } else {
+                sb.classList.add('hidden', 'lg:flex');
+                sb.classList.remove('fixed', 'right-0', 'top-0', 'h-full', 'w-64', 'z-50');
+                ov.classList.add('hidden');
+            }
+        }
+
+        initApp();
+    </script>
+</body>
+</html>

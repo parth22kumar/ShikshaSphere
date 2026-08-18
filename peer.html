@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peer | शिक्षा Sphere</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+    /* ====== THEME VARIABLES ====== */
+    :root {
+        --primary: #ff7300;
+        --secondary: #00d4ff;
+        --bg-grad: radial-gradient(circle at center, #24243e, #302b63, #0f0c29);
+        --glass-bg: rgba(255, 255, 255, 0.05);
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --text-main: #ffffff;
+        --text-muted: #b0b0b0;
+    }
+
+    * { box-sizing: border-box; outline: none; }
+
+    body {
+        margin: 0; padding: 0;
+        font-family: "Poppins", sans-serif;
+        background: var(--bg-grad);
+        color: var(--text-main);
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    /* ====== BACKGROUND VFX ====== */
+    .bg-vfx { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.5; animation: floatOrb 15s infinite alternate ease-in-out; }
+    .orb-1 { width: 300px; height: 300px; background: var(--primary); top: -50px; left: -50px; }
+    .orb-2 { width: 400px; height: 400px; background: var(--secondary); bottom: -100px; right: -100px; animation-duration: 20s; }
+    @keyframes floatOrb { from { transform: translate(0,0); } to { transform: translate(30px, 50px); } }
+
+    /* ====== NAVBAR ====== */
+    .navbar {
+        background: rgba(15, 12, 41, 0.8); backdrop-filter: blur(15px);
+        padding: 15px 30px; display: flex; justify-content: space-between; align-items: center;
+        border-bottom: 1px solid var(--glass-border); position: sticky; top: 0; z-index: 100;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .nav-left { display: flex; align-items: center; gap: 15px; }
+    .logo-text { font-size: 22px; font-weight: 700; background: linear-gradient(to right, #ff7300, #ffcc00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 0.5px; }
+    
+    .btn-back {
+        background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: white;
+        padding: 8px 18px; border-radius: 30px; cursor: pointer; transition: 0.3s;
+        text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 8px; font-weight: 500;
+    }
+    .btn-back:hover { background: var(--glass-bg); border-color: var(--primary); color: var(--primary); transform: translateX(-3px); }
+
+    /* ====== LAYOUT ====== */
+    .main-container {
+        max-width: 1300px; margin: 30px auto; padding: 0 20px;
+        display: grid; grid-template-columns: 2.5fr 1fr; gap: 30px;
+    }
+
+    /* ====== FILTER BAR ====== */
+    .filter-bar {
+        display: flex; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; align-items: center;
+        background: rgba(255,255,255,0.03); padding: 15px; border-radius: 15px; border: 1px solid var(--glass-border);
+    }
+    .search-input {
+        flex: 1; padding: 12px 15px; border-radius: 10px; border: 1px solid var(--glass-border);
+        background: rgba(0,0,0,0.3); color: white; font-family: inherit; min-width: 150px;
+        transition: 0.3s;
+    }
+    .search-input:focus { border-color: var(--secondary); box-shadow: 0 0 10px rgba(0, 212, 255, 0.2); }
+    
+    .tag-filters { display: flex; gap: 8px; align-items: center; }
+    .tag-filter {
+        padding: 8px 16px; border-radius: 20px; font-size: 13px; cursor: pointer;
+        border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); transition: 0.3s; color: #ddd;
+    }
+    .tag-filter:hover { background: rgba(255,255,255,0.1); }
+    .tag-filter.active { background: var(--primary); border-color: var(--primary); color: white; font-weight: 600; box-shadow: 0 0 15px rgba(255, 115, 0, 0.4); }
+
+    .btn-create {
+        padding: 10px 20px; border-radius: 10px; background: linear-gradient(135deg, #00d4ff, #005bea);
+        color: white; border: none; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        transition: 0.3s; margin-left: auto; display: flex; align-items: center; gap: 8px;
+    }
+    .btn-create:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 212, 255, 0.5); }
+
+    /* ====== GROUP CARDS ====== */
+    .group-card {
+        background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);
+        border-radius: 16px; padding: 24px; margin-bottom: 20px;
+        transition: all 0.3s ease; position: relative; overflow: hidden;
+    }
+    .group-card:hover { 
+        transform: translateY(-5px); 
+        border-color: var(--secondary); 
+        background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); 
+    }
+    
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .badge { font-size: 11px; padding: 5px 10px; border-radius: 6px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .badge-live { background: rgba(255, 0, 0, 0.15); color: #ff5555; border: 1px solid #ff5555; animation: blink 2s infinite; display: flex; align-items: center; gap: 5px; }
+    .badge-scheduled { background: rgba(255, 255, 255, 0.1); color: #aaa; border: 1px solid rgba(255,255,255,0.2); }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    .card-title { font-size: 20px; font-weight: 700; margin: 0 0 5px; color: white; }
+    .card-meta { font-size: 13px; color: var(--secondary); font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;}
+    .card-desc { font-size: 14px; color: #ccc; line-height: 1.6; margin-bottom: 20px; }
+
+    .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px; }
+    .host-info { font-size: 13px; color: #999; display: flex; gap: 15px; }
+    .host-info span b { color: white; }
+    
+    .action-btn {
+        padding: 8px 16px; border-radius: 8px; border: 1px solid var(--glass-border);
+        background: transparent; color: white; font-size: 13px; cursor: pointer; transition: 0.2s;
+        font-family: inherit; font-weight: 500;
+    }
+    .btn-join { background: linear-gradient(135deg, #ff7300, #ff3c00); border: none; font-weight: 700; box-shadow: 0 4px 15px rgba(255, 60, 0, 0.3); }
+    .btn-join:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(255, 60, 0, 0.5); }
+    .btn-cal { position: relative; overflow: hidden; }
+    .btn-cal:hover { background: rgba(255,255,255,0.1); border-color: white; }
+
+    /* ====== SIDEBAR ====== */
+    .glass-panel {
+        background: var(--glass-bg); backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border); border-radius: 16px; padding: 24px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-bottom: 30px;
+    }
+    .section-title { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 20px; letter-spacing: 1px; text-transform: uppercase; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; }
+
+    .event-item {
+        background: rgba(0,0,0,0.2); border-left: 3px solid var(--secondary);
+        padding: 12px; margin-bottom: 10px; border-radius: 0 6px 6px 0;
+        transition: 0.2s; cursor: default;
+    }
+    .event-item:hover { background: rgba(255,255,255,0.05); transform: translateX(5px); }
+    .event-title { font-size: 14px; font-weight: 600; color: white; margin-bottom: 2px; }
+    .event-time { font-size: 12px; color: #aaa; }
+
+    .heatmap-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .heat-cell { width: 100%; aspect-ratio: 1; background: rgba(255,255,255,0.05); border-radius: 4px; transition: 0.3s; }
+    .heat-cell:hover { transform: scale(1.2); z-index: 2; border: 1px solid white; }
+    .heat-low { background: rgba(0, 212, 255, 0.2); }
+    .heat-med { background: rgba(0, 212, 255, 0.5); }
+    .heat-high { background: rgba(0, 212, 255, 0.9); box-shadow: 0 0 10px var(--secondary); }
+
+    /* ====== MODAL ====== */
+    .modal-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
+        display: none; justify-content: center; align-items: center; z-index: 2000;
+    }
+    .modal-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
+    
+    .modal {
+        background: rgba(20, 20, 50, 0.95); border: 1px solid var(--glass-border);
+        padding: 30px; border-radius: 20px; width: 90%; max-width: 500px;
+        box-shadow: 0 0 50px rgba(0,0,0,0.5); transform: scale(0.9); transition: 0.3s;
+        max-height: 90vh; overflow-y: auto;
+    }
+    .modal-overlay.active .modal { transform: scale(1); }
+    
+    .modal h2 { margin-top: 0; color: white; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 13px; color: #aaa; margin-bottom: 5px; }
+    .form-group input, .form-group select, .form-group textarea {
+        width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border);
+        color: white; border-radius: 8px; font-family: inherit;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
+    
+    /* Date input styling fix */
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .btn-cancel { background: transparent; border: 1px solid var(--glass-border); color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+    .btn-save { background: var(--primary); border: none; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+    /* ====== TOAST NOTIFICATION ====== */
+    #toast {
+        position: fixed; bottom: 30px; right: 30px;
+        background: linear-gradient(135deg, #00d4ff, #005bea); 
+        color: white; padding: 15px 25px;
+        border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        transform: translateY(100px); opacity: 0; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        z-index: 3000; font-weight: 600; font-size: 14px;
+        display: flex; align-items: center; gap: 10px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ====== RESPONSIVE ====== */
+    @media (max-width: 900px) {
+        .main-container { grid-template-columns: 1fr; }
+        .btn-create { margin-left: 0; width: 100%; justify-content: center; margin-top: 10px; }
+    }
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-vfx">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+</div>
+
+<!-- Navigation -->
+<nav class="navbar">
+    <div class="nav-left">
+        <a href="index.html" class="btn-back">← Dashboard</a>
+        <div class="logo-text">शिक्षा Sphere <span style="font-size:14px; font-weight:400; color:white; opacity:0.7;">| Peer Network</span></div>
+    </div>
+    <div style="font-size: 13px; color: var(--secondary); font-weight: 500; display:flex; align-items:center; gap:8px;">
+        <span style="width:8px; height:8px; background:#0f0; border-radius:50%; box-shadow:0 0 5px #0f0;"></span>
+        <span id="onlineCount">42</span> Students Online
+    </div>
+</nav>
+
+<!-- Main Content -->
+<div class="main-container">
+    
+    <!-- LEFT COLUMN: GROUPS -->
+    <div>
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="Search topics, hosts..." class="search-input">
+            <!-- Replaced Select with Input for unlimited courses -->
+            <input type="text" id="courseFilter" placeholder="Filter by Course (e.g. CS101)" class="search-input">
+            
+            <div class="tag-filters">
+                <button class="tag-filter active" onclick="filterTag('All', this)">All</button>
+                <button class="tag-filter" onclick="filterTag('Live', this)">🔴 Live</button>
+                <button class="tag-filter" onclick="filterTag('Morning', this)">☀️ Morning</button>
+            </div>
+            
+            <!-- NEW CREATE BUTTON -->
+            <button class="btn-create" onclick="openCreateModal()">+ Create</button>
+        </div>
+
+        <!-- Groups List -->
+        <div id="groupsList">
+            <!-- JS will inject cards here -->
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: SIDEBAR -->
+    <div>
+        <!-- Selected Group Details -->
+        <div class="glass-panel">
+            <div class="section-title">Active Selection</div>
+            <div id="selectedDetails" style="font-size: 13px; color: #888; min-height: 60px; font-style: italic; line-height:1.6;">
+                Click 'View' on any group to see full details here.
+            </div>
+        </div>
+
+        <!-- My Schedule -->
+        <div class="glass-panel">
+            <div class="section-title" style="display:flex; justify-content:space-between;">
+                My Schedule
+                <button onclick="clearSchedule()" style="font-size:10px; color:#ff4444; background:none; border:none; cursor:pointer; text-decoration:underline;">Clear</button>
+            </div>
+            <div id="scheduleList">
+                <div style="font-size: 12px; color: #666; padding: 10px 0;">No events tracked yet.</div>
+            </div>
+        </div>
+
+        <!-- Heatmap -->
+        <div class="glass-panel">
+            <div class="section-title">Activity Heatmap</div>
+            <div class="heatmap-grid" id="heatmap"></div>
+            <div style="text-align:right; font-size:10px; color:#666; margin-top:5px;">Last 28 Days</div>
+        </div>
+    </div>
+</div>
+
+<!-- CREATE GROUP MODAL -->
+<div class="modal-overlay" id="createModal">
+    <div class="modal">
+        <h2>Create New Group</h2>
+        <form id="createForm">
+            <div class="form-group">
+                <label>Group Title</label>
+                <input type="text" id="newTitle" required placeholder="e.g. Late Night Python">
+            </div>
+            <div class="form-group">
+                <label>Course Code</label>
+                <!-- Changed to text input for flexibility -->
+                <input type="text" id="newCourse" required placeholder="e.g. CS101, BIO200">
+            </div>
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="newDate" required>
+            </div>
+            <div class="form-group">
+                <label>Time</label>
+                <select id="newTime">
+                    <option value="Morning">Morning</option>
+                    <option value="Afternoon">Afternoon</option>
+                    <option value="Evening">Evening</option>
+                    <option value="Night">Night</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Location / Platform</label>
+                <input type="text" id="newLocation" required placeholder="e.g. Library Room 3, Zoom, Discord">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="newDesc" rows="3" placeholder="What will you study?"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeCreateModal()">Cancel</button>
+                <button type="submit" class="btn-save">Post Group</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="toast">✅ Action Successful</div>
+
+<script>
+    // --- 1. AUTH & INIT ---
+    const STORAGE_KEY = 'shiksha_groups_v1';
+    
+    // Pre-seeded Data (Includes Date/Location for demo)
+    const seedGroups = [
+        { id: 1, title: "Calculus Finals Prep", course: "MATH101", time: "Morning", date: "2025-11-20", location: "Library Room 101", host: "Aarav S.", live: true, participants: 12, desc: "Solving last 5 years papers with step-by-step explanation." },
+        { id: 2, title: "React JS Workshop", course: "CS101", time: "Evening", date: "2025-11-21", location: "Zoom Meeting", host: "Priya K.", live: true, participants: 28, desc: "Building a Todo App live. Beginners welcome." },
+        { id: 3, title: "Physics Mechanics", course: "PHYS101", time: "Afternoon", date: "2025-11-22", location: "Common Hall", host: "Rohit M.", live: false, participants: 5, desc: "Discussing rotational motion concepts and doubt clearing." },
+        { id: 4, title: "Data Structures", course: "CS101", time: "Morning", date: "2025-11-23", location: "Lab 3", host: "Neha G.", live: false, participants: 8, desc: "Linked List and Trees revision." },
+        { id: 5, title: "Organic Chemistry", course: "CHEM101", time: "Evening", date: "2025-11-24", location: "Google Meet", host: "Vikram", live: true, participants: 15, desc: "Reaction mechanisms deep dive." }
+    ];
+
+    let groups = [];
+    let activeTag = 'All';
+    let searchQuery = '';
+    let courseFilterText = ''; 
+
+    window.addEventListener('DOMContentLoaded', () => {
+        // Auto-login for demo
+        if (!localStorage.getItem("isLoggedIn")) localStorage.setItem("isLoggedIn", "true");
+        
+        // Load Data
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if(saved) {
+            groups = JSON.parse(saved);
+        } else {
+            groups = seedGroups;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
+        }
+
+        init();
+    });
+
+    // --- 2. INITIALIZATION ---
+    function init() {
+        renderGroups();
+        renderSchedule();
+        renderHeatmap();
+        
+        // Live Simulation
+        setInterval(() => {
+            groups.forEach(g => {
+                if(g.live) {
+                    const change = Math.random() > 0.5 ? 1 : -1;
+                    g.participants = Math.max(1, g.participants + change);
+                }
+            });
+            renderGroups(false); 
+        }, 4000);
+    }
+
+    // --- 3. RENDER FUNCTIONS ---
+    function renderGroups(animate = true) {
+        const container = document.getElementById('groupsList');
+        const scrollPos = window.scrollY; 
+
+        const filtered = groups.filter(g => {
+            const matchesSearch = g.title.toLowerCase().includes(searchQuery) || g.desc.toLowerCase().includes(searchQuery) || g.host.toLowerCase().includes(searchQuery);
+            const matchesCourse = courseFilterText === '' || g.course.toLowerCase().includes(courseFilterText);
+            const matchesTag = activeTag === 'All' 
+                             || (activeTag === 'Live' && g.live) 
+                             || (activeTag === g.time);
+            return matchesSearch && matchesCourse && matchesTag;
+        });
+
+        // Sort: Newest first
+        filtered.sort((a, b) => b.id - a.id);
+
+        if(filtered.length === 0) {
+            container.innerHTML = '<div style="text-align:center; color:#888; padding:40px; background:rgba(255,255,255,0.02); border-radius:15px; border:1px solid var(--glass-border);">No groups found.</div>';
+            return;
+        }
+
+        container.innerHTML = filtered.map(g => {
+            const badge = g.live 
+                ? `<span class="badge badge-live">● LIVE</span>` 
+                : `<span class="badge badge-scheduled">SCHEDULED</span>`;
+            
+            const isNew = (typeof g.id === 'number' && g.id > 9999) ? '<span style="background:var(--primary); font-size:9px; padding:2px 6px; border-radius:4px; color:white; margin-left:8px;">NEW</span>' : '';
+
+            // Calendar Logic
+            let dateObj = new Date();
+            if (g.date) dateObj = new Date(g.date); // Use specific date if exists
+            else if (!g.live) dateObj.setDate(dateObj.getDate() + 1); // Else tomorrow
+
+            const dateStr = dateObj.toLocaleDateString();
+            const isoStart = dateObj.toISOString().replace(/-|:|\.\d\d\d/g,"");
+            const isoEnd = new Date(dateObj.getTime() + 60*60*1000).toISOString().replace(/-|:|\.\d\d\d/g,"");
+            const calUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(g.title)}&details=${encodeURIComponent(g.desc)}&dates=${isoStart}/${isoEnd}&location=${encodeURIComponent(g.location || 'Online')}`;
+
+            return `
+                <div class="group-card" style="${animate ? 'animation: fadeIn 0.5s ease' : ''}">
+                    <div class="card-header">
+                        <span class="card-meta">
+                            <span style="color:#fff; opacity:0.5;">${g.course}</span>
+                            <span>• ${g.time}</span>
+                        </span>
+                        ${badge}
+                    </div>
+                    <h3 class="card-title">${g.title} ${isNew}</h3>
+                    <p class="card-desc">${g.desc}</p>
+                    
+                    <!-- Location & Date Display -->
+                    <div style="font-size:12px; color:#aaa; margin-bottom:15px; display:flex; gap:15px;">
+                        <span>📅 ${dateStr}</span>
+                        <span>📍 ${g.location || 'Online'}</span>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="host-info">
+                            <span>Host: <b>${g.host}</b></span>
+                            <span>👥 <b>${g.participants}</b> joined</span>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button class="action-btn btn-cal" onclick="viewDetails(${g.id})">View</button>
+                            <button class="action-btn btn-cal" onclick="addToSchedule(${g.id})">Track</button>
+                            <a href="${calUrl}" target="_blank" class="action-btn btn-cal" style="text-decoration:none; display:flex; align-items:center; gap:5px;">📅 G-Cal</a>
+                            <button class="action-btn btn-join" onclick="joinGroup('${g.title}')">Join Now</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        if(!animate) window.scrollTo(0, scrollPos);
+    }
+
+    function renderSchedule() {
+        const list = JSON.parse(localStorage.getItem('shiksha_schedule') || '[]');
+        const container = document.getElementById('scheduleList');
+        
+        if(list.length === 0) {
+            container.innerHTML = '<div style="font-size: 12px; color: #666; padding:10px 0;">No events tracked yet.</div>';
+            return;
+        }
+
+        container.innerHTML = list.map(item => `
+            <div class="event-item">
+                <div class="event-title">${item.title}</div>
+                <div class="event-time">
+                    ${item.time} • <span style="color:var(--primary)">${new Date(item.added).toLocaleDateString()}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderHeatmap() {
+        const grid = document.getElementById('heatmap');
+        let html = '';
+        for(let i=0; i<28; i++) {
+            const rand = Math.random();
+            let cls = 'heat-cell';
+            if(rand > 0.7) cls += ' heat-high';
+            else if(rand > 0.4) cls += ' heat-med';
+            else if(rand > 0.1) cls += ' heat-low';
+            html += `<div class="${cls}" title="Activity Score: ${Math.floor(rand*10)}"></div>`;
+        }
+        grid.innerHTML = html;
+    }
+
+    // --- 4. INTERACTIVITY ---
+
+    window.filterTag = (tag, btn) => {
+        activeTag = tag;
+        document.querySelectorAll('.tag-filter').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderGroups();
+    };
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value.toLowerCase();
+        renderGroups();
+    });
+
+    document.getElementById('courseFilter').addEventListener('input', (e) => {
+        courseFilterText = e.target.value.toLowerCase();
+        renderGroups();
+    });
+
+    // --- 5. ACTIONS & MODAL ---
+
+    window.openCreateModal = () => {
+        document.getElementById('createModal').classList.add('active');
+    };
+
+    window.closeCreateModal = () => {
+        document.getElementById('createModal').classList.remove('active');
+    };
+
+    document.getElementById('createForm').onsubmit = (e) => {
+        e.preventDefault();
+        const title = document.getElementById('newTitle').value;
+        const course = document.getElementById('newCourse').value;
+        const time = document.getElementById('newTime').value;
+        const date = document.getElementById('newDate').value;
+        const location = document.getElementById('newLocation').value;
+        const desc = document.getElementById('newDesc').value;
+
+        const newGroup = {
+            id: Date.now(), 
+            title: title,
+            course: course.toUpperCase(), 
+            time: time,
+            date: date,
+            location: location,
+            host: "You",
+            live: true,
+            participants: 1,
+            desc: desc
+        };
+
+        // Add to array
+        groups.unshift(newGroup); 
+        
+        // Save persistence
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
+
+        // Refresh UI
+        closeCreateModal();
+        renderGroups(true);
+        showToast("🎉 Group Posted Successfully!");
+        document.getElementById('createForm').reset();
+    };
+
+    window.joinGroup = (title) => {
+        showToast(`🚀 Joining "${title}"...`);
+        setTimeout(() => showToast(`✅ Successfully joined "${title}"!`), 1500);
+    };
+
+    window.addToSchedule = (id) => {
+        const g = groups.find(item => item.id == id); 
+        if (!g) return;
+        
+        const list = JSON.parse(localStorage.getItem('shiksha_schedule') || '[]');
+        
+        list.unshift({ title: g.title, time: g.time, added: new Date() });
+        if(list.length > 5) list.pop(); 
+        
+        localStorage.setItem('shiksha_schedule', JSON.stringify(list));
+        renderSchedule();
+        showToast("📅 Added to your internal schedule");
+    };
+
+    window.viewDetails = (id) => {
+        const g = groups.find(item => item.id == id);
+        const details = document.getElementById('selectedDetails');
+        details.innerHTML = `
+            <div style="animation: fadeIn 0.5s;">
+                <h4 style="margin:0 0 5px; color:var(--secondary); font-size:16px;">${g.title}</h4>
+                <div style="font-size:12px; color:#aaa; margin-bottom:12px;">${g.course} • ${g.time}</div>
+                <p style="font-size:13px; color:#eee; line-height:1.5; background:rgba(255,255,255,0.05); padding:10px; border-radius:8px;">${g.desc}</p>
+                
+                <div style="font-size:12px; color:#ccc; margin-top:10px;">
+                    📅 ${g.date || 'Today'} <br>
+                    📍 ${g.location || 'Online'}
+                </div>
+
+                <div style="margin-top:15px; font-size:12px; color:#888; display:flex; justify-content:space-between; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;">
+                    <span>Host: <b style="color:white;">${g.host}</b></span>
+                    <span>Status: <b style="color:${g.live?'#ff5555':'#aaa'};">${g.live?'Live Now':'Scheduled'}</b></span>
+                </div>
+            </div>
+        `;
+    };
+
+    window.clearSchedule = () => {
+        localStorage.removeItem('shiksha_schedule');
+        renderSchedule();
+        showToast("🗑️ Schedule cleared");
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+</script>
+
+<style>
+@keyframes fadeIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+</style>
+
+</body>
+</html>

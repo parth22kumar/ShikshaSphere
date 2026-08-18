@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shiksha Share | VFX Mode</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* ====== THEME VARIABLES ====== */
+        :root {
+            --primary: #ff7300;
+            --secondary: #00d4ff;
+            --dark-bg: #0f0c29;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: "Poppins", sans-serif;
+            background: radial-gradient(circle at center, #24243e, #302b63, #0f0c29);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ====== BACKGROUND VFX ====== */
+        .bg-vfx {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden; z-index: -1;
+        }
+        .orb {
+            position: absolute; border-radius: 50%;
+            filter: blur(80px); opacity: 0.6;
+            animation: floatOrb 10s infinite alternate ease-in-out;
+        }
+        .orb-1 { width: 300px; height: 300px; background: #ff7300; top: -50px; left: -50px; }
+        .orb-2 { width: 400px; height: 400px; background: #00d4ff; bottom: -100px; right: -100px; animation-duration: 14s; }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 50px) scale(1.1); }
+        }
+
+        /* ====== GLASS UI ====== */
+        .navbar {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .vfx-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            transition: 0.4s ease;
+            margin-bottom: 20px;
+        }
+        .vfx-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.15);
+        }
+
+        /* Inputs */
+        .vfx-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            color: white;
+            transition: 0.3s;
+        }
+        .vfx-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(255, 115, 0, 0.3);
+            outline: none;
+        }
+
+        /* Buttons */
+        .vfx-btn {
+            background: linear-gradient(135deg, #ff7300, #ff3c00);
+            color: white; border: none;
+            font-weight: 700; cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 60, 0, 0.3);
+            transition: 0.3s;
+        }
+        .vfx-btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 25px rgba(255, 60, 0, 0.6);
+        }
+
+        /* Chat Bubbles */
+        .chat-bubble-me {
+            background: rgba(255, 115, 0, 0.2);
+            border: 1px solid var(--primary);
+            align-self: flex-end;
+        }
+        .chat-bubble-them {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            align-self: flex-start;
+        }
+
+        /* Animation Classes */
+        .slide-up { animation: slideUp 0.6s ease forwards; opacity: 0; transform: translateY(20px); }
+        @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-vfx">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <header id="main-header" class="navbar p-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <img src="sikshaspehere.jpg" alt="Logo" class="w-12 h-12 rounded-full border-2 border-[#ff7300] shadow-[0_0_15px_#ff7300] object-cover">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-[#ff7300] to-[#ffcc00]">SHIKSHA SHARE</h1>
+                    <p class="text-[10px] text-[#00d4ff] tracking-[3px]">NEURAL NETWORK</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="user-display-name" class="text-sm font-bold text-[#00d4ff] border border-[#00d4ff] px-3 py-1 rounded-full shadow-[0_0_10px_rgba(0,212,255,0.3)]">...</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto grid md:grid-cols-3 gap-8 p-4 mt-6">
+        
+        <aside class="space-y-6">
+            <div id="profile-card" class="slide-up" style="animation-delay: 0.1s;"></div>
+            
+            <div id="filters-card" class="vfx-card p-6 slide-up" style="animation-delay: 0.2s;">
+                <h3 class="text-lg font-bold mb-4 text-[#ff7300]">DATA FILTERS</h3>
+                <div class="space-y-3">
+                    <input id="search-input" class="vfx-input w-full p-3 rounded-xl" placeholder="🔍 Search Nodes..." />
+                    <select id="role-filter" class="vfx-input w-full p-3 rounded-xl">
+                        <option value="All">All Roles</option>
+                        <option value="Senior">Senior</option>
+                        <option value="Junior">Junior</option>
+                    </select>
+                    <input id="tag-filter" class="vfx-input w-full p-3 rounded-xl" placeholder="# Filter by Tag" />
+                    <select id="sort-filter" class="vfx-input w-full p-3 rounded-xl">
+                        <option value="Newest">Newest</option>
+                        <option value="Oldest">Oldest</option>
+                    </select>
+                </div>
+            </div>
+        </aside>
+
+        <main class="md:col-span-2 space-y-8">
+            
+            <div id="create-post-card" class="vfx-card p-6 slide-up" style="animation-delay: 0.3s;">
+                <h3 class="text-xl font-bold mb-4 flex items-center gap-2 text-white">
+                    <span class="text-[#00d4ff] text-2xl">⚡</span> INITIALIZE POST
+                </h3>
+                
+                <div class="space-y-3">
+                    <div class="grid grid-cols-3 gap-3">
+                        <select id="cp-role" class="col-span-1 vfx-input p-3 rounded-xl">
+                            <option>Senior</option>
+                            <option>Junior</option>
+                        </select>
+                        <input id="cp-title" class="col-span-2 vfx-input p-3 rounded-xl" placeholder="Subject Title..." />
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <input id="cp-topic" class="vfx-input p-3 rounded-xl" placeholder="Topic (Physics, CS...)" />
+                        <input id="cp-tags" class="vfx-input p-3 rounded-xl" placeholder="Tags (comma sep)" />
+                    </div>
+
+                    <textarea id="cp-details" class="vfx-input w-full p-3 rounded-xl h-24" placeholder="Transmission details..."></textarea>
+                    <input id="cp-barter" class="vfx-input w-full p-3 rounded-xl" placeholder="⇄ Barter Offer" />
+                    
+                    <button onclick="handleCreatePost()" class="vfx-btn w-full py-3 rounded-xl text-lg tracking-widest uppercase mt-2">
+                        TRANSMIT SIGNAL
+                    </button>
+                </div>
+            </div>
+
+            <div id="posts-feed" class="pb-10"></div>
+        </main>
+    </div>
+
+    <script>
+        /* =========================================
+           1. BACKEND LOGIC (Fixed Seeding)
+           ========================================= */
+        class LocalBackend {
+            constructor() {
+                // Renamed key to force reset of data
+                this.postsKey = 'shiksha_vfx_final_db'; 
+                this.usersKey = 'shiksha_vfx_users_db';
+                this.initSeed();
+            }
+
+            initSeed() {
+                // Only seed if data is missing
+                if (!localStorage.getItem(this.postsKey)) {
+                    const seed = [
+                        { 
+                            id: 'p_1', 
+                            ownerId: 'senior_1', 
+                            ownerName: 'Senior Alice', 
+                            role: 'Senior', 
+                            title: 'CS Assignment Help', 
+                            topic: 'CS', 
+                            details: 'Need help with Linked Lists. Will explain logic.', 
+                            barter: 'Python Tutorial', 
+                            createdAt: Date.now(), 
+                            repliesCount: 2, 
+                            tags: ['CS', 'DataStructures'] 
+                        },
+                        { 
+                            id: 'p_2', 
+                            ownerId: 'junior_1', 
+                            ownerName: 'Junior Rahul', 
+                            role: 'Junior', 
+                            title: 'Physics Notes Needed', 
+                            topic: 'Physics', 
+                            details: 'Looking for Unit 3 Quantum Physics handwritten notes.', 
+                            barter: 'Maths Notes', 
+                            createdAt: Date.now() - 10000, 
+                            repliesCount: 0, 
+                            tags: ['Physics', 'Notes'] 
+                        }
+                    ];
+                    localStorage.setItem(this.postsKey, JSON.stringify(seed));
+                }
+            }
+
+            async listPosts() { return JSON.parse(localStorage.getItem(this.postsKey) || '[]'); }
+            
+            async addPost(post) {
+                const posts = await this.listPosts();
+                posts.unshift(post); // Add to top
+                localStorage.setItem(this.postsKey, JSON.stringify(posts));
+                // Dispatch event to refresh UI
+                window.dispatchEvent(new CustomEvent('shiksha_updated'));
+            }
+
+            async listMessages(postId) { return JSON.parse(localStorage.getItem(`msg_${postId}`) || '[]'); }
+            
+            async addMessage(postId, msg) {
+                const key = `msg_${postId}`;
+                const arr = JSON.parse(localStorage.getItem(key) || '[]');
+                arr.push(msg);
+                localStorage.setItem(key, JSON.stringify(arr));
+
+                // Update reply count on post
+                const posts = await this.listPosts();
+                const p = posts.find(x => x.id === postId);
+                if(p) {
+                    p.repliesCount = (p.repliesCount || 0) + 1;
+                    localStorage.setItem(this.postsKey, JSON.stringify(posts));
+                }
+                
+                window.dispatchEvent(new CustomEvent('shiksha_updated')); 
+                window.dispatchEvent(new CustomEvent(`chat_update_${postId}`)); 
+            }
+        }
+
+        const backend = new LocalBackend();
+        let currentUser = { uid: 'user_me', displayName: 'Arpit Panwar', rating: 5.0 };
+        let filters = { search: '', role: 'All', tag: '', sort: 'Newest' };
+
+        /* =========================================
+           2. UI RENDER LOGIC
+           ========================================= */
+        
+        // Initialize
+        window.onload = () => {
+            document.getElementById('user-display-name').innerText = currentUser.displayName;
+            renderProfile();
+            renderFeed();
+
+            // Filter Listeners
+            document.getElementById('search-input').addEventListener('input', (e) => { filters.search = e.target.value; renderFeed(); });
+            document.getElementById('role-filter').addEventListener('change', (e) => { filters.role = e.target.value; renderFeed(); });
+            document.getElementById('tag-filter').addEventListener('input', (e) => { filters.tag = e.target.value; renderFeed(); });
+            document.getElementById('sort-filter').addEventListener('change', (e) => { filters.sort = e.target.value; renderFeed(); });
+
+            // Global Update Listener
+            window.addEventListener('shiksha_updated', renderFeed);
+        };
+
+        function renderProfile() {
+            document.getElementById('profile-card').innerHTML = `
+                <div class="vfx-card p-6 text-center">
+                     <div class="w-20 h-20 mx-auto rounded-full border-2 border-[#00d4ff] p-1 shadow-[0_0_20px_#00d4ff]">
+                        <div class="w-full h-full rounded-full bg-black flex items-center justify-center text-2xl font-bold">
+                            ${currentUser.displayName.charAt(0)}
+                        </div>
+                     </div>
+                     <div class="mt-3 text-xl font-bold text-white tracking-wide">${currentUser.displayName}</div>
+                     <div class="mt-2 text-xs text-[#ff7300] border border-[#ff7300] inline-block px-2 py-1 rounded">RATING ${currentUser.rating}</div>
+                </div>
+            `;
+        }
+
+        async function renderFeed() {
+            let posts = await backend.listPosts();
+
+            // Filter Logic
+            if (filters.role !== 'All') posts = posts.filter(p => p.role === filters.role);
+            if (filters.search) {
+                const s = filters.search.toLowerCase();
+                posts = posts.filter(p => p.title.toLowerCase().includes(s) || p.topic.toLowerCase().includes(s));
+            }
+            if (filters.tag) {
+                posts = posts.filter(p => (p.tags || []).map(t => t.toLowerCase()).includes(filters.tag.toLowerCase()));
+            }
+            
+            const container = document.getElementById('posts-feed');
+            container.innerHTML = '';
+
+            if(posts.length === 0) {
+                container.innerHTML = '<div class="text-center opacity-50 mt-10">NO SIGNAL FOUND...</div>';
+                return;
+            }
+
+            posts.forEach(post => {
+                container.appendChild(createPostElement(post));
+            });
+        }
+
+        function createPostElement(post) {
+            const div = document.createElement('div');
+            div.className = 'vfx-card p-6 slide-up';
+            
+            // Dynamic styling via inline styles to ensure it works
+            const color = post.role === 'Senior' ? '#ff7300' : '#00d4ff';
+            const icons = { "Math": "➗", "Physics": "🔭", "CS": "💻" };
+            const icon = icons[post.topic] || '📡';
+
+            // Generate Tags HTML
+            let tagsHtml = (post.tags || []).map(t => 
+                `<span class="text-[10px] border border-white/20 px-2 py-1 rounded bg-white/5">#${t}</span>`
+            ).join(' ');
+
+            div.innerHTML = `
+                <div class="flex gap-4">
+                    <div class="text-3xl p-3 rounded-xl border border-white/10 h-fit bg-black/30">${icon}</div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span style="color:${color}; border-color:${color}" class="border text-[10px] px-2 py-0.5 rounded uppercase font-bold">${post.role}</span>
+                                <h3 class="text-xl font-bold text-white mt-1">${post.title}</h3>
+                                <div class="text-xs opacity-60">${post.ownerName} • ${post.topic}</div>
+                            </div>
+                        </div>
+                        <div class="mt-3 bg-black/20 p-3 rounded border-l-2" style="border-color:${color}">
+                            <p class="text-sm opacity-90">${post.details}</p>
+                        </div>
+                        <div class="mt-3 flex flex-wrap gap-2">${tagsHtml}</div>
+                        <div class="mt-2 text-sm font-bold text-[#ff7300]">⇄ BARTER: ${post.barter}</div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-white/10 flex justify-between items-center">
+                    <div class="text-xs opacity-50">REPLIES: ${post.repliesCount}</div>
+                    <button onclick="toggleChat('${post.id}')" style="color:${color}" class="text-sm font-bold hover:brightness-150 transition flex items-center gap-2">
+                        💬 OPEN CHAT
+                    </button>
+                </div>
+
+                <div id="chat-box-${post.id}" class="hidden mt-4 bg-black/40 border border-white/10 rounded-xl p-4">
+                    <div id="chat-msgs-${post.id}" class="h-40 overflow-y-auto space-y-2 mb-3 pr-2 flex flex-col">Loading...</div>
+                    <div class="flex gap-2">
+                        <input id="input-${post.id}" type="text" class="vfx-input flex-1 p-2 rounded-lg text-sm" placeholder="Type message...">
+                        <button onclick="sendMsg('${post.id}')" class="bg-[#00d4ff] text-black font-bold px-4 py-2 rounded-lg hover:bg-white transition">SEND</button>
+                    </div>
+                </div>
+            `;
+            return div;
+        }
+
+        /* =========================================
+           3. GLOBAL FUNCTIONS (Attached to Window)
+           ========================================= */
+
+        window.handleCreatePost = async function() {
+            const title = document.getElementById('cp-title').value;
+            if(!title) return alert("Please enter a title");
+
+            const newPost = {
+                id: 'p_' + Date.now(),
+                ownerId: currentUser.uid,
+                ownerName: currentUser.displayName,
+                role: document.getElementById('cp-role').value,
+                title: title,
+                topic: document.getElementById('cp-topic').value || 'General',
+                details: document.getElementById('cp-details').value,
+                barter: document.getElementById('cp-barter').value,
+                tags: document.getElementById('cp-tags').value.split(','),
+                createdAt: Date.now(),
+                repliesCount: 0
+            };
+
+            await backend.addPost(newPost);
+            
+            // Clear inputs
+            document.getElementById('cp-title').value = '';
+            document.getElementById('cp-details').value = '';
+        };
+
+        window.toggleChat = function(id) {
+            const box = document.getElementById(`chat-box-${id}`);
+            if(box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                loadChat(id);
+                // Subscribe to live updates for this chat
+                window.addEventListener(`chat_update_${id}`, () => loadChat(id));
+            } else {
+                box.classList.add('hidden');
+            }
+        };
+
+        async function loadChat(id) {
+            const msgs = await backend.listMessages(id);
+            const container = document.getElementById(`chat-msgs-${id}`);
+            
+            if(msgs.length === 0) {
+                container.innerHTML = '<div class="text-xs opacity-30 text-center">No messages yet.</div>';
+                return;
+            }
+
+            container.innerHTML = msgs.map(m => {
+                const isMe = m.fromId === currentUser.uid;
+                const cls = isMe ? 'chat-bubble-me' : 'chat-bubble-them';
+                return `
+                    <div class="${cls} p-2 rounded-lg max-w-[80%] text-sm mb-1">
+                        <div class="text-[10px] opacity-50">${m.fromName}</div>
+                        <div>${m.text}</div>
+                    </div>
+                `;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        window.sendMsg = async function(id) {
+            const input = document.getElementById(`input-${id}`);
+            const txt = input.value;
+            if(!txt) return;
+
+            await backend.addMessage(id, {
+                text: txt,
+                fromId: currentUser.uid,
+                fromName: currentUser.displayName,
+                timestamp: Date.now()
+            });
+            input.value = '';
+        };
+
+    </script>
+</body>
+</html>

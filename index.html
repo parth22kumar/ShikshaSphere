@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auth | शिक्षा Sphere</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+    /* ====== VARIABLES & RESET ====== */
+    :root {
+        --primary: #ff7300;
+        --secondary: #00d4ff;
+        --dark-bg: #0f0c29;
+        --glass-bg: rgba(255, 255, 255, 0.1);
+        --glass-border: rgba(255, 255, 255, 0.2);
+        --text-glow: 0 0 10px rgba(255, 115, 0, 0.6);
+    }
+
+    * { box-sizing: border-box; outline: none; }
+
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: "Poppins", sans-serif;
+        overflow: hidden; /* Changed to hidden to manage views via JS */
+        background: radial-gradient(circle at center, #24243e, #302b63, #0f0c29);
+        color: white;
+        height: 100vh;
+    }
+
+    /* ====== BACKGROUND VFX (FLOATING ORBS) ====== */
+    .bg-vfx {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        overflow: hidden;
+        z-index: -1;
+    }
+    
+    .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.6;
+        animation: floatOrb 10s infinite alternate ease-in-out;
+    }
+    .orb-1 { width: 300px; height: 300px; background: #ff7300; top: -50px; left: -50px; }
+    .orb-2 { width: 400px; height: 400px; background: #00d4ff; bottom: -100px; right: -100px; animation-duration: 14s; }
+    .orb-3 { width: 200px; height: 200px; background: #ff00d4; top: 40%; left: 40%; animation-duration: 18s; opacity: 0.4; }
+
+    @keyframes floatOrb {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(30px, 50px) scale(1.1); }
+    }
+
+    /* ====== GLASS NAVBAR ====== */
+    .navbar {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        padding: 15px 35px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--glass-border);
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        transition: 0.3s;
+    }
+
+    .left-nav { display: flex; align-items: center; gap: 15px; }
+    
+    .logo-img {
+        width: 60px; height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--primary);
+        box-shadow: 0 0 15px var(--primary);
+        transition: transform 0.5s;
+    }
+    .logo-img:hover { transform: rotate(360deg); }
+
+    .nav-title {
+        font-size: 24px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        background: linear-gradient(to right, #ff7300, #ffcc00);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 20px rgba(255, 115, 0, 0.3);
+    }
+
+    .right-nav button {
+        margin-left: 15px;
+        padding: 10px 20px;
+        background: transparent;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        border-radius: 30px;
+        cursor: pointer;
+        transition: 0.3s;
+        font-weight: 600;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .right-nav button::before {
+        content: '';
+        position: absolute; top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,115,0,0.4), transparent);
+        transition: 0.5s;
+    }
+    .right-nav button:hover::before { left: 100%; }
+    .right-nav button:hover {
+        background: var(--primary);
+        color: white;
+        box-shadow: 0 0 15px var(--primary);
+    }
+
+    /* ====== AUTH CARD (HOLOGRAPHIC) ====== */
+    #auth-view {
+        display: flex; flex-direction: column; height: 100vh;
+        animation: fadeInPage 1s ease;
+    }
+
+    .auth-center-wrapper {
+        flex: 1; display: flex; justify-content: center; align-items: center;
+        padding: 20px;
+    }
+
+    .auth-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+        padding: 50px;
+        border-radius: 20px;
+        border: 1px solid var(--glass-border);
+        width: 100%; max-width: 450px;
+        text-align: center;
+        box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        transform-style: preserve-3d;
+        animation: floatCard 6s infinite ease-in-out;
+    }
+    @keyframes floatCard {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-15px); }
+    }
+
+    .auth-card h2 { margin: 0 0 10px; color: white; font-size: 2rem; }
+    .auth-card p { color: #aaa; margin-bottom: 30px; }
+
+    .input-group { text-align: left; margin-bottom: 20px; position: relative; }
+    
+    .input-group label {
+        font-size: 12px; color: var(--primary);
+        text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; display: block;
+    }
+
+    .input-group input {
+        width: 100%; padding: 15px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        color: white; font-size: 16px;
+        transition: 0.3s;
+    }
+    .input-group input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 15px rgba(255, 115, 0, 0.3);
+        transform: scale(1.02);
+    }
+
+    .btn-submit {
+        width: 100%; padding: 15px;
+        background: linear-gradient(135deg, #ff7300, #ff3c00);
+        color: white; border: none; border-radius: 8px;
+        font-size: 18px; font-weight: 700; cursor: pointer;
+        transition: 0.3s; margin-top: 10px;
+        box-shadow: 0 5px 15px rgba(255, 60, 0, 0.3);
+    }
+    .btn-submit:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 10px 25px rgba(255, 60, 0, 0.6);
+    }
+
+    .error-msg {
+        color: #ff4444; background: rgba(255,0,0,0.1); padding: 10px;
+        border-radius: 5px; margin-top: 15px; border: 1px solid #ff4444;
+        display: none; animation: shake 0.4s ease;
+    }
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+
+    /* ====== NEW: INTRO VIEW STYLES ====== */
+    #intro-view {
+        display: none; /* Hidden by default */
+        height: 100vh;
+        width: 100%;
+        position: relative;
+    }
+    
+    /* The container that scrolls */
+    .scroll-content {
+        height: 100vh;
+        overflow-y: auto; /* JS will control scroll position */
+        scrollbar-width: none; /* Hide scrollbar Firefox */
+        -ms-overflow-style: none; /* Hide scrollbar IE */
+        padding: 40px 20px 100px 20px; /* Extra padding at bottom to ensure full scroll */
+        text-align: center;
+    }
+    .scroll-content::-webkit-scrollbar { display: none; } /* Hide scrollbar Chrome */
+
+    .intro-logo {
+        width: 100px; height: 100px; border-radius: 50%;
+        border: 3px solid var(--secondary);
+        box-shadow: 0 0 30px var(--secondary);
+        margin-bottom: 20px;
+    }
+
+    .delulu-title {
+        font-size: 3rem; font-weight: 800; margin-bottom: 10px;
+        background: linear-gradient(to right, #ff7300, #ffcc00);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .features-box {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        backdrop-filter: blur(10px);
+        max-width: 600px; margin: 40px auto;
+        padding: 30px; border-radius: 20px;
+        text-align: left;
+    }
+
+    .feature-item {
+        display: flex; align-items: center; gap: 15px; margin-bottom: 20px;
+        font-size: 1.1rem;
+    }
+    .feature-icon { font-size: 1.5rem; }
+    
+    .fun-cards-row {
+        display: flex; justify-content: center; gap: 20px; margin-top: 40px;
+    }
+    .fun-card {
+        background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px;
+        width: 180px; transform: rotate(-5deg); border: 1px solid var(--glass-border);
+    }
+    .fun-card:nth-child(2) { transform: rotate(5deg); }
+
+    /* Progress Bar */
+    .progress-container {
+        position: fixed; bottom: 0; left: 0; width: 100%; height: 5px;
+        background: rgba(255,255,255,0.1);
+    }
+    .progress-bar {
+        height: 100%; width: 0%;
+        background: linear-gradient(90deg, #ff7300, #00d4ff);
+        transition: width 5s linear;
+    }
+
+
+    /* ====== DASHBOARD ====== */
+    #dashboard-view { display: none; }
+    
+    .container { width: 900px; margin: 60px auto; perspective: 1000px; }
+
+    .bot-box {
+        margin: 0 auto 40px; padding: 20px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--primary);
+        border-radius: 15px;
+        text-align: center; width: 400px;
+        font-size: 28px; font-weight: 700;
+        color: var(--primary);
+        text-shadow: 0 0 10px var(--primary);
+        box-shadow: 0 0 20px rgba(255, 115, 0, 0.2);
+        animation: pulseGlow 3s infinite;
+    }
+    @keyframes pulseGlow {
+        0% { box-shadow: 0 0 10px rgba(255,115,0,0.2); }
+        50% { box-shadow: 0 0 30px rgba(255,115,0,0.6); }
+        100% { box-shadow: 0 0 10px rgba(255,115,0,0.2); }
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; }
+    
+    .card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        padding: 40px; border-radius: 20px;
+        border: 1px solid var(--glass-border);
+        text-align: center; font-size: 24px; font-weight: 700; color: white;
+        cursor: pointer; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative; overflow: hidden;
+    }
+
+    .card::after {
+        content: ''; position: absolute;
+        top: -50%; left: -50%; width: 200%; height: 200%;
+        background: linear-gradient(to bottom right, transparent, transparent, rgba(255,255,255,0.2), transparent);
+        transform: rotate(45deg) translateY(-100%);
+        transition: 0.6s;
+    }
+
+    .card:hover::after { transform: rotate(45deg) translateY(100%); }
+    
+    .card:hover {
+        transform: translateY(-10px) scale(1.03);
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--secondary);
+        box-shadow: 0 15px 30px rgba(0, 212, 255, 0.2);
+        text-shadow: 0 0 8px white;
+    }
+
+    /* ====== ADVANCED PROFILE MODAL ====== */
+    .profile-modal {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.85); backdrop-filter: blur(15px);
+        z-index: 2000; display: none; justify-content: center; align-items: center;
+        opacity: 0; transition: opacity 0.3s ease;
+    }
+    .profile-modal.active { display: flex; opacity: 1; }
+
+    .profile-content {
+        background: linear-gradient(145deg, #1a1a2e, #16213e); width: 450px; padding: 35px; border-radius: 25px;
+        border: 1px solid var(--secondary); box-shadow: 0 0 40px rgba(0, 212, 255, 0.2);
+        text-align: center; position: relative; transform: scale(0.9); transition: transform 0.3s;
+    }
+    .profile-modal.active .profile-content { transform: scale(1); }
+
+    .close-btn { position: absolute; top: 15px; right: 20px; background: none; border: none; color: #aaa; font-size: 24px; cursor: pointer; transition: 0.3s; }
+    .close-btn:hover { color: white; transform: rotate(90deg); }
+
+    .profile-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; }
+    .profile-avatar { width: 110px; height: 110px; border-radius: 50%; border: 4px solid var(--secondary); object-fit: cover; box-shadow: 0 0 20px rgba(0, 212, 255, 0.4); }
+    .profile-name { color: white; font-size: 22px; font-weight: 700; margin: 10px 0 5px; }
+    .profile-badge { background: rgba(0, 212, 255, 0.15); color: var(--secondary); padding: 4px 12px; border-radius: 15px; font-size: 11px; font-weight: 600; letter-spacing: 1px; border: 1px solid var(--secondary); }
+
+    .profile-grid { display: grid; grid-template-columns: 1fr; gap: 15px; text-align: left; }
+    .profile-field label { font-size: 11px; color: #aaa; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 5px; }
+
+    .profile-field input, .profile-field textarea {
+        width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border);
+        color: white; padding: 12px; border-radius: 8px; font-family: "Poppins", sans-serif;
+        transition: 0.3s;
+    }
+    .profile-field input:read-only, .profile-field textarea:read-only { color: #888; cursor: not-allowed; border-color: transparent; background: rgba(255,255,255,0.03); }
+    .profile-field input:focus, .profile-field textarea:focus { border-color: var(--primary); background: rgba(0,0,0,0.5); }
+
+    .profile-actions { display: flex; justify-content: space-between; margin-top: 25px; }
+    .btn-edit { background: transparent; border: 1px solid var(--primary); color: var(--primary); padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; transition: 0.3s; }
+    .btn-edit:hover { background: var(--primary); color: white; }
+
+    .btn-save { background: linear-gradient(135deg, #00d4ff, #005bea); border: none; color: white; padding: 10px 25px; border-radius: 10px; cursor: pointer; font-weight: 600; box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3); transition: 0.3s; opacity: 0.5; pointer-events: none; }
+    .btn-save.active { opacity: 1; pointer-events: all; }
+    .btn-save:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 212, 255, 0.5); }
+
+    /* ====== CHAT UI ====== */
+    .chat-button {
+        position: fixed; bottom: 30px; right: 30px;
+        background: var(--primary); color: white;
+        width: 70px; height: 70px; border-radius: 50%;
+        display: flex; justify-content: center; align-items: center;
+        font-size: 35px; cursor: pointer;
+        box-shadow: 0 0 20px var(--primary);
+        transition: 0.3s; z-index: 999;
+        animation: bounce 2s infinite;
+    }
+    .chat-button:hover { transform: scale(1.1) rotate(10deg); }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .chat-box {
+        width: 350px; height: 450px;
+        background: rgba(15, 12, 41, 0.95);
+        border: 1px solid var(--primary);
+        position: fixed; bottom: 110px; right: 30px;
+        border-radius: 15px;
+        box-shadow: 0 0 40px rgba(0,0,0,0.5);
+        display: none; flex-direction: column;
+        overflow: hidden; z-index: 999;
+        backdrop-filter: blur(10px);
+    }
+
+    .chat-header {
+        background: var(--primary); padding: 15px;
+        color: white; font-weight: 700; text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .chat-messages {
+        flex: 1; padding: 15px; overflow-y: auto; font-size: 14px;
+        display: flex; flex-direction: column; gap: 10px;
+    }
+    
+    /* Chat Bubbles */
+    .bot, .user {
+        padding: 10px 15px; border-radius: 12px; max-width: 80%;
+        animation: popIn 0.3s ease;
+    }
+    @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+
+    .bot { background: rgba(255,255,255,0.1); color: #ddd; border-top-left-radius: 0; align-self: flex-start; }
+    .user { background: var(--primary); color: white; border-top-right-radius: 0; align-self: flex-end; box-shadow: 0 4px 10px rgba(255,115,0,0.3); }
+    
+    /* Chatbot typing indicator */
+    .typing-indicator { font-style: italic; font-size: 11px; color: var(--secondary); margin: 5px 0 5px 15px; display: none; animation: blinkText 1s infinite; }
+    @keyframes blinkText { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+    .chat-input { display: flex; border-top: 1px solid rgba(255,255,255,0.1); }
+    .chat-input input {
+        flex: 1; padding: 15px; border: none; background: transparent; color: white;
+    }
+    .chat-input button {
+        padding: 0 20px; border: none; background: var(--primary); color: white;
+        cursor: pointer; font-weight: bold; transition: 0.2s;
+    }
+    .chat-input button:hover { background: #ff8c00; }
+
+    /* Page Transition */
+    @keyframes fadeInPage {
+        from { opacity: 0; filter: blur(10px); }
+        to { opacity: 1; filter: blur(0); }
+    }
+
+    /* Responsive */
+    @media(max-width: 768px) {
+        .container { width: 90%; }
+        .grid { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="bg-vfx">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<div id="auth-view">
+    <nav class="navbar">
+        <div class="left-nav">
+            <img src="sikshaspehere.jpg" class="logo-img" alt="Logo"> 
+            <div class="nav-title">शिक्षा Sphere</div>
+        </div>
+        <div class="right-nav">
+            <button onclick="alert('Admin Contact: admin@ritroorkee.com')">CONTACT ADMIN</button>
+        </div>
+    </nav>
+
+    <div class="auth-center-wrapper">
+        <div class="auth-card">
+            <h2>Welcome Back</h2>
+            <p>Access the Neural Network of RIT Roorkee</p>
+            
+            <form id="registerForm" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label for="regEmail">College Identity</label>
+                    <input id="regEmail" type="email" placeholder="you@ritroorkee.com" required />
+                </div>
+                
+                <div class="input-group">
+                    <label for="regPass">Access Key</label>
+                    <input id="regPass" type="password" placeholder="●●●●●●" required />
+                </div>
+
+                <button type="submit" class="btn-submit">INITIALIZE SESSION</button>
+                <div id="regMsg" class="error-msg">⚠️ ACCESS DENIED: Invalid Protocol (@ritroorkee.com required)</div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="intro-view">
+    <div class="scroll-content" id="introContent">
+        
+        <div style="margin-top: 80px;">
+            <img src="sikshaspehere.jpg" class="intro-logo" alt="Logo">
+            <h1 class="delulu-title">Delulu But Dedicated</h1>
+            <p style="font-size: 1.2rem; color: #ddd; max-w: 500px; margin: 0 auto;">
+                Your neural workspace to create, connect, organise & grow — all in one Sphere ✨
+            </p>
+        </div>
+
+        <div class="features-box">
+            <h3 style="color: var(--secondary); margin-bottom: 20px;">/// SYSTEM CAPABILITIES</h3>
+            
+            <div class="feature-item">
+                <span class="feature-icon">📘</span>
+                <div>
+                    <strong style="color: #fff;">शिक्षा Peer</strong><br>
+                    <span style="color: #aaa; font-size: 0.9rem;">Create Study Posts & Share Wisdom.</span>
+                </div>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">📤</span>
+                <div>
+                    <strong style="color: var(--primary);">शिक्षा Share</strong><br>
+                    <span style="color: #aaa; font-size: 0.9rem;">Barter Knowledge. Seniors helping Juniors.</span>
+                </div>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">🎯</span>
+                <div>
+                    <strong style="color: #fff;">शिक्षा Focus</strong><br>
+                    <span style="color: #aaa; font-size: 0.9rem;">Stopwatch & Deep Work Timers.</span>
+                </div>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">📈</span>
+                <div>
+                    <strong style="color: #bc13fe;">शिक्षा Progress</strong><br>
+                    <span style="color: #aaa; font-size: 0.9rem;">Track growth & consistency metrics.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="fun-cards-row">
+            <div class="fun-card">
+                <div style="height: 100px; background: rgba(0,0,0,0.3); border-radius: 10px; margin-bottom: 10px;"></div>
+                <img src="study_chai.jpg" style="width: 100%; height: 100px; object-fit: cover; border-radius: 10px; margin-bottom: 10px;" alt="Notes">
+                <p style="margin:0; font-weight: bold; color: var(--secondary);">Notes + Chai ☕</p>
+            </div>
+            <div class="fun-card">
+                <div style="height: 100px; background: rgba(0,0,0,0.3); border-radius: 10px; margin-bottom: 10px;"></div>
+                <img src="delulu.jpg" style="width: 100%; height: 100px; object-fit: cover; border-radius: 10px; margin-bottom: 10px;" alt="Notes">
+                <p style="margin:0; font-weight: bold; color: var(--primary);">Degree Loading... 🎓</p>
+            </div>
+        </div>
+        
+        <div style="height: 100px;"></div>
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+</div>
+
+<div id="dashboard-view">
+    <nav class="navbar">
+        <div class="left-nav">
+            <img src="sikshaspehere.jpg" class="logo-img" alt="Logo">
+            <div class="nav-title">शिक्षा Sphere</div>
+        </div>
+
+        <div class="right-nav">
+            <button onclick="toggleProfile()">PROFILE</button>
+            <button onclick="logout()">LOGOUT</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="bot-box">🤖 SYSTEM STATUS: ONLINE</div>
+        <div class="grid">
+            <a href="peer.html" style="text-decoration:none;"><div class="card">📘 शिक्षा Peer</div></a>
+            <a href="share.html" style="text-decoration:none;"><div class="card">📤 शिक्षा Share</div></a>
+            <a href="focus.html" style="text-decoration:none;"><div class="card">🎯 शिक्षा Focus</div></a>
+            <a href="progress.html" style="text-decoration:none;"><div class="card">📈 शिक्षा Progress</div></a>
+        </div>
+    </div>
+
+    <div class="chat-button" onclick="toggleChat()">💬</div>
+    <div class="chat-box" id="chatBox">
+        <div class="chat-header">AI Assistant</div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="bot">Hello Arpit! I am ready to assist. 🚀</div>
+        </div>
+        <div id="typingIndicator" class="typing-indicator">AI is typing...</div>
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="Command me..." onkeypress="handleEnter(event)"/>
+            <button onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+</div>
+
+<!-- ADVANCED PROFILE MODAL -->
+<div class="profile-modal" id="profileModal">
+    <div class="profile-content">
+        <button class="close-btn" onclick="toggleProfile()">×</button>
+        <div class="profile-header">
+            <img src="sikshaspehere.jpg" class="profile-avatar" alt="Profile">
+            <h2 class="profile-name" id="dispName">Arpit Panwar</h2>
+            <span class="profile-badge" id="dispStatus">Active Scholar</span>
+        </div>
+        
+        <div class="profile-grid">
+            <div class="profile-field">
+                <label>Verified Name (Private)</label>
+                <input type="text" value="Arpit Panwar" readonly title="Cannot change verified name">
+            </div>
+            <div class="profile-field">
+                <label>Username (Public ID)</label>
+                <input type="text" id="profUsername" value="@arpit_01" readonly>
+            </div>
+            <div class="profile-field">
+                <label>Bio / Status</label>
+                <textarea id="profBio" rows="2" readonly>Computer Science | 2025 Batch | Developer</textarea>
+            </div>
+        </div>
+
+        <div class="profile-actions">
+            <button class="btn-edit" onclick="enableEdit()">✏️ Edit Profile</button>
+            <button class="btn-save" id="saveBtn" onclick="saveProfile()">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+// Check Session on Load
+window.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem("isLoggedIn") === "true") {
+        document.getElementById("auth-view").style.display = "none";
+        document.getElementById("dashboard-view").style.display = "block";
+    }
+    loadProfileData();
+});
+
+/* ====== LOGIN LOGIC ====== */
+function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById("regEmail").value.trim();
+    const errorMsg = document.getElementById("regMsg");
+    const authView = document.getElementById("auth-view");
+    const introView = document.getElementById("intro-view");
+
+    if (email.endsWith("@ritroorkee.com")) {
+        // SAVE SESSION
+        localStorage.setItem("isLoggedIn", "true");
+
+        // Fade out Login, Fade In Intro
+        authView.style.opacity = "0";
+        authView.style.transition = "0.5s";
+        
+        setTimeout(() => {
+            authView.style.display = "none";
+            introView.style.display = "block";
+            introView.style.animation = "fadeInPage 0.8s ease";
+            
+            // START THE SEQUENCE
+            startIntroSequence();
+        }, 500);
+
+    } else {
+        errorMsg.style.display = "block";
+        errorMsg.innerText = "⚠️ ACCESS DENIED: Invalid Domain.";
+    }
+}
+
+/* ====== INTRO SEQUENCE LOGIC ====== */
+function startIntroSequence() {
+    // 1. Start Progress Bar
+    setTimeout(() => {
+        document.getElementById('progressBar').style.width = '100%';
+    }, 100);
+
+    // 2. Auto Scroll Logic
+    const content = document.getElementById('introContent');
+    const duration = 5000; // 5 seconds
+    const start = performance.now();
+    const totalDist = content.scrollHeight - content.clientHeight;
+
+    function scrollStep(timestamp) {
+        const elapsed = timestamp - start;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        content.scrollTop = totalDist * progress;
+
+        if (progress < 1) {
+            requestAnimationFrame(scrollStep);
+        } else {
+            // 3. End Sequence -> Go to Dashboard
+            finishIntro();
+        }
+    }
+    requestAnimationFrame(scrollStep);
+}
+
+function finishIntro() {
+    const introView = document.getElementById("intro-view");
+    const dashboardView = document.getElementById("dashboard-view");
+
+    introView.style.opacity = "0";
+    introView.style.transition = "opacity 0.5s";
+
+    setTimeout(() => {
+        introView.style.display = "none";
+        dashboardView.style.display = "block";
+        dashboardView.style.animation = "fadeInPage 0.8s ease";
+    }, 500);
+}
+
+/* ====== LOGOUT LOGIC ====== */
+function logout() {
+    localStorage.removeItem("isLoggedIn");
+    location.reload();
+}
+
+// 1. Open/Close Modal Logic
+function toggleProfile() {
+    const modal = document.getElementById("profileModal");
+    if (modal.classList.contains("active")) {
+        modal.classList.remove("active");
+        setTimeout(() => modal.style.display = "none", 300);
+    } else {
+        modal.style.display = "flex";
+        setTimeout(() => modal.classList.add("active"), 10);
+    }
+}
+
+// 2. Load Saved Data on Page Load
+function loadProfileData() {
+    const u = localStorage.getItem("shiksha_username") || "@arpit_01";
+    const b = localStorage.getItem("shiksha_bio") || "Computer Science | 2025 Batch | Developer";
+    document.getElementById("profUsername").value = u;
+    document.getElementById("profBio").value = b;
+}
+
+// 3. Enable Editing Mode
+function enableEdit() {
+    document.getElementById("profUsername").readOnly = false;
+    document.getElementById("profBio").readOnly = false;
+    
+    // Highlight fields to show they are editable
+    document.getElementById("profUsername").style.borderColor = "#00d4ff";
+    document.getElementById("profBio").style.borderColor = "#00d4ff";
+    
+    // Enable Save Button
+    document.getElementById("saveBtn").classList.add("active");
+}
+
+// 4. Save Data to LocalStorage & Lock Fields
+function saveProfile() {
+    const u = document.getElementById("profUsername").value;
+    const b = document.getElementById("profBio").value;
+    
+    localStorage.setItem("shiksha_username", u);
+    localStorage.setItem("shiksha_bio", b);
+    
+    const btn = document.getElementById("saveBtn");
+    btn.innerText = "Saving...";
+    
+    setTimeout(() => {
+        btn.innerText = "Saved!";
+        btn.style.background = "#00d4ff";
+        
+        // Lock fields again
+        document.getElementById("profUsername").readOnly = true;
+        document.getElementById("profBio").readOnly = true;
+        document.getElementById("profUsername").style.borderColor = "rgba(255,255,255,0.2)";
+        document.getElementById("profBio").style.borderColor = "rgba(255,255,255,0.2)";
+        
+        setTimeout(() => {
+            btn.innerText = "Save Changes";
+            btn.style.background = "linear-gradient(135deg, #00d4ff, #005bea)";
+            btn.classList.remove("active");
+            toggleProfile(); // Close modal automatically
+        }, 1000);
+    }, 800);
+}
+
+/* ====== CHATBOT LOGIC ====== */
+function toggleChat() {
+    const box = document.getElementById("chatBox");
+    if (box.style.display === "flex") {
+        box.style.opacity = "0";
+        setTimeout(() => { box.style.display = "none"; }, 300);
+    } else {
+        box.style.display = "flex";
+        box.style.opacity = "0";
+        setTimeout(() => { 
+            box.style.opacity = "1"; 
+            box.style.transition = "opacity 0.3s";
+        }, 10);
+    }
+}
+
+function handleEnter(e) {
+    if(e.key === 'Enter') sendMessage();
+}
+
+const KNOWLEDGE_BASE = [
+    // Greetings
+    { keys: ["hello", "hey", "hi", "namaste"], 
+      response: "Hello! 👋 I’m Shiksha AI. Ready to boost your RIT journey today?" },
+
+    { keys: ["good morning", "morning"], 
+      response: "Good morning! Ready to learn something new today? ☀️" },
+
+    { keys: ["good night"], 
+      response: "Good night! Rest well—tomorrow is another chance to grow. 🌙" },
+
+    // Identity
+    { keys: ["who are you", "what are you"], 
+      response: "I’m **Shiksha AI**, the cognitive core of ShikshaSphere—designed to guide RIT students." },
+
+    { keys: ["creator", "made you", "developer", "owner"], 
+      response: "I was architected by **TEAM ALPHA** under the leadership of **Arpit Panwar** at RIT Roorkee." },
+
+    // Study help
+    { keys: ["study tips", "how to study"], 
+      response: "Study in 40/20 cycles, teach what you learn, and stay consistent. Try **Shiksha Focus** for deep sessions!" },
+
+    { keys: ["timetable", "plan"], 
+      response: "Create a weekly roadmap: 2 hrs core subjects + 1 hr revision daily. Use **Shiksha Focus** to track sessions." },
+
+    { keys: ["project ideas", "mini project"], 
+      response: "Try: Smart Attendance Tracker, AI-based Notes Summarizer, Fitness Reminder App, IoT Home Alert System." },
+
+    // Exams
+    { keys: ["exam", "date", "mid term", "final"], 
+      response: "Mid-term exams usually happen in October, finals in December. For exact dates check RIT’s official notice board." },
+
+    { keys: ["pass", "fail", "backlog"], 
+      response: "Don’t stress—focus on consistency, revise previous year papers, and join a **Shiksha Peer** study group." },
+
+    // Subjects
+    { keys: ["math", "calculus", "algebra"], 
+      response: "Math becomes easier when visualized. Use YouTube playlists + practice previous year RIT papers." },
+
+    { keys: ["java", "python", "coding", "programming"], 
+      response: "Start with basics of DSA + problem solving. Share your doubts in **Shiksha Share** and learn together!" },
+
+    // Campus help
+    { keys: ["wifi", "internet", "network"], 
+      response: "RIT-WiFi username = your admission number. For issues, contact Server Room (Block A)." },
+
+    { keys: ["library", "books", "lib"], 
+      response: "RIT Central Library is open 9AM–8PM. You can issue 2 books at a time with your ID." },
+
+    { keys: ["hostel", "mess", "food", "room"], 
+      response: "Hostel issues? Contact the Chief Warden. Mess feedback? Student Council compiles complaints weekly." },
+
+    { keys: ["fees", "accounts"], 
+      response: "Fees-related queries are handled in the Accounts Office near Gate-2." },
+
+    // Placement
+    { keys: ["placement", "job", "package", "interview"], 
+      response: "RIT’s top recruiters: TCS, Wipro, Deloittee, Rubico. Start preparing from 2nd year—aptitude + coding + communication." },
+
+    { keys: ["resume", "cv"], 
+      response: "Keep your resume clean: 1 page, projects, skills, links. I can even help you build one later! 📄✨" },
+
+    // Clubs & Events
+    { keys: ["club", "society", "team"], 
+      response: "RIT has clubs like CodeChef, Robotics, Cultural, Sports. Join one—it shapes your personality!" },
+
+    { keys: ["fest", "event", "anugoonj"], 
+      response: "Anugoonj is RIT’s annual fest—cultural nights, competitions and pro-shows 🌟" },
+
+    // ShikshaSphere Ecosystem
+    { keys: ["peer", "study group", "group"], 
+      response: "Join or create study groups in **Shiksha Peer**. It’s smart, filtered, and RIT-verified only." },
+
+    { keys: ["share", "barter", "exchange"], 
+      response: "**Shiksha Share** helps you exchange skills: you teach something, you learn something. Mutual growth!" },
+
+    { keys: ["support", "ai mentor", "help me"], 
+      response: "Shiksha Support is your personal AI mentor—ask me study doubts, schedule plans, or motivation!" },
+
+    { keys: ["focus", "timer", "deep work"], 
+      response: "Use **Shiksha Focus** for distraction-free productivity. Timers, streaks, and goals included!" },
+
+    { keys: ["progress", "track", "analytics"], 
+      response: "Visit **Shiksha Progress** to see streaks, charts, productivity stats, and a monthly breakdown." },
+
+    // Motivation
+    { keys: ["motivate", "motivation", "sad", "depressed"], 
+      response: "You’re stronger than you think. Progress is slow—but every session counts. I’m with you, always. 🌟" },
+
+    { keys: ["fail", "lost", "can't"], 
+      response: "Failure is feedback. Reset, breathe, start again. Even 10 minutes of progress today is a win." },
+
+    { keys: ["goal", "dream"], 
+      response: "Break your big dreams into small milestones. Achieve 1% daily—and you’ll be unstoppable." },
+
+    // General queries
+    { keys: ["time", "date"], 
+      response: "Check your device clock—I trust it more than myself 😄" },
+
+    { keys: ["joke", "funny"], 
+      response: "Why did the student bring a ladder to class? Because they were going to HIGH school. 😆" },
+
+    { keys: ["bye", "goodbye"], 
+      response: "See you soon! Keep learning, keep growing. 🚀" }
+];
+
+function sendMessage() {
+    const input = document.getElementById("userInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    const chat = document.getElementById("chatMessages");
+    chat.innerHTML += `<div class="user">${text}</div>`;
+    input.value = "";
+    chat.scrollTop = chat.scrollHeight;
+
+    const typing = document.getElementById("typingIndicator");
+    typing.style.display = "block";
+
+    setTimeout(() => {
+        typing.style.display = "none";
+        let reply = "I am still learning. Try asking about exams, library, hostels, or RIT campus life!";
+        const lowerText = text.toLowerCase();
+
+        for (let item of KNOWLEDGE_BASE) {
+            if (item.keys.some(k => lowerText.includes(k))) {
+                reply = item.response;
+                break;
+            }
+        }
+        
+        chat.innerHTML += `<div class="bot">${reply}</div>`;
+        chat.scrollTop = chat.scrollHeight;
+    }, 800);
+}
+</script>
+
+</body>
+</html>
